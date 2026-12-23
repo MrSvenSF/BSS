@@ -1,0 +1,12 @@
+/target/
+*.exe
+*.pdb
+*.log
+.env
+.env.*
+!.env.example
+.vs/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

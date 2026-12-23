@@ -1,0 +1,35 @@
+name: Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Rust
+        run: rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal --component rustfmt,clippy
+      - name: Check formatting
+        run: cargo +stable-x86_64-pc-windows-msvc fmt --check
+      - name: Lint
+        run: cargo +stable-x86_64-pc-windows-msvc clippy --release --all-targets --locked -- -D warnings
+      - name: Run tests
+        run: cargo +stable-x86_64-pc-windows-msvc test --release --locked
+      - name: Build Windows executable
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-msvc
+        run: ./build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BSS-windows-x64
+          path: BSS.exe
+          if-no-files-found: error
